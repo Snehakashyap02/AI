@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Create Cards - AI LifeOS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-list"></i> Bulk Create Flashcards</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Category (optional)</label>
+                            <input type="text" name="category" class="form-control" 
+                                placeholder="e.g., Biology, History">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Flashcards</label>
+                            <textarea name="cards_text" class="form-control font-monospace" rows="15" required
+                                placeholder="Enter flashcards in format: question || answer
+One card per line.
+
+Example:
+What is photosynthesis? || The process by which plants convert sunlight into energy
+What is the mitochondria? || The powerhouse of the cell"></textarea>
+                            <small class="text-muted">Use <code>||</code> to separate question and answer</small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('srs.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Create Cards
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Format Guide</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Each line should be:</h6>
+                    <code>question || answer</code>
+                    <hr>
+                    <h6>Example:</h6>
+                    <pre class="bg-light p-3 rounded">What is the capital of France? || Paris
+What year did WW2 end? || 1945
+What is 2 + 2? || 4</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

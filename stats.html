@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Focus Statistics - NeuroFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        padding: 40px 20px;
+    }
+    
+    .stats-card {
+        background: rgba(30, 41, 59, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(139, 92, 246, 0.1);
+        margin-bottom: 30px;
+    }
+    
+    .stats-title {
+        color: #f1f5f9;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+        font-weight: 600;
+    }
+    
+    .stats-title i {
+        color: #8b5cf6;
+        margin-right: 10px;
+    }
+    
+    .stat-box {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+    }
+    
+    .stat-box .stat-icon {
+        font-size: 32px;
+        color: #8b5cf6;
+        margin-bottom: 15px;
+    }
+    
+    .stat-box .stat-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: #f1f5f9;
+        margin-bottom: 5px;
+    }
+    
+    .stat-box .stat-label {
+        font-size: 14px;
+        color: #cbd5e1;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .chart-container {
+        background: rgba(30, 41, 59, 0.6);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    
+    .chart-title {
+        color: #f1f5f9;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        color: #8b5cf6;
+        text-decoration: none;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+        color: #ec4899;
+        transform: translateX(-5px);
+    }
+    
+    .back-link i {
+        margin-right: 8px;
+    }
+    
+    .period-badge {
+        background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats-container">
+    <a href="{{ url_for('focus.timer') }}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back to Timer
+    </a>
+    
+    <h2 class="stats-title"><i class="fas fa-chart-bar"></i>Focus Statistics</h2>
+    
+    <span class="period-badge">Last 30 Days</span>
+    
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-box">
+                <div class="stat-icon"><i class="fas fa-stopwatch"></i></div>
+                <div class="stat-value">{{ stats.total_sessions }}</div>
+                <div class="stat-label">Total Sessions</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-box">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-value">{{ stats.total_hours }}h</div>
+                <div class="stat-label">Total Focus Hours</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-box">
+                <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                <div class="stat-value">{{ stats.average_focus_score }}%</div>
+                <div class="stat-label">Avg Focus Score</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-box">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-value">{{ stats.completion_rate }}%</div>
+                <div class="stat-label">Completion Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-card">
+        <div class="chart-container">
+            <h5 class="chart-title"><i class="fas fa me-chart-line-2"></i>Daily Focus Hours</h5>
+            <canvas id="dailyChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+// Use pre-formatted data from server
+const sessionDates = {{ session_dates|tojson }};
+const sessionHours = {{ session_hours|tojson }};
+
+// Create daily focus chart
+const dailyChart = new Chart(document.getElementById('dailyChart'), {
+    type: 'bar',
+    data: {
+        labels: sessionDates,
+        datasets: [{
+            label: 'Focus Hours',
+            data: sessionHours,
+            backgroundColor: 'rgba(139, 92, 246, 0.6)',
+            borderColor: 'rgba(139, 92, 246, 1)',
+            borderWidth: 1,
+            borderRadius: 5,
+            hoverBackgroundColor: 'rgba(236, 72, 153, 0.8)'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { 
+                display: true,
+                labels: {
+                    color: '#e2e8f0'
+                }
+            }
+        },
+        scales: {
+            y: { 
+                beginAtZero: true, 
+                title: { 
+                    display: true, 
+                    text: 'Hours',
+                    color: '#cbd5e1'
+                },
+                ticks: {
+                    color: '#cbd5e1'
+                },
+                grid: {
+                    color: 'rgba(139, 92, 246, 0.1)'
+                }
+            },
+            x: {
+                ticks: {
+                    color: '#cbd5e1'
+                },
+                grid: {
+                    color: 'rgba(139, 92, 246, 0.1)'
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
+

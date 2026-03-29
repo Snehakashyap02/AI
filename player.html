@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block title %}Playing: {{ soundscape.name }} - StudyHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .player-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .player-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+    }
+    
+    .player-icon {
+        font-size: 100px;
+        margin-bottom: 30px;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.05); opacity: 1; }
+    }
+    
+    .player-title {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+    
+    .player-desc {
+        opacity: 0.8;
+        margin-bottom: 40px;
+    }
+    
+    .play-controls {
+        margin-bottom: 30px;
+    }
+    
+    .play-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 20px 50px;
+        font-size: 20px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .play-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+    }
+    
+    .play-btn.playing {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .sound-mixer {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    
+    .sound-control {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 15px;
+        transition: all 0.3s;
+    }
+    
+    .sound-control:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .sound-control label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .sound-control input[type="range"] {
+        width: 100%;
+        accent-color: #667eea;
+        cursor: pointer;
+    }
+    
+    .sound-control .icon {
+        font-size: 24px;
+        margin-bottom: 5px;
+        color: #667eea;
+    }
+    
+    .back-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+    
+    .back-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .visualizer {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 5px;
+        height: 60px;
+        margin-top: 30px;
+    }
+    
+    .visualizer-bar {
+        width: 8px;
+        background: linear-gradient(to top, #667eea, #764ba2);
+        border-radius: 4px;
+        animation: equalizer 0.5s ease-in-out infinite alternate;
+    }
+    
+    @keyframes equalizer {
+        from { height: 20%; }
+        to { height: 100%; }
+    }
+    
+    .visualizer-bar:nth-child(1) { animation-delay: 0s; }
+    .visualizer-bar:nth-child(2) { animation-delay: 0.1s; }
+    .visualizer-bar:nth-child(3) { animation-delay: 0.2s; }
+    .visualizer-bar:nth-child(4) { animation-delay: 0.3s; }
+    .visualizer-bar:nth-child(5) { animation-delay: 0.4s; }
+    .visualizer-bar:nth-child(6) { animation-delay: 0.5s; }
+    .visualizer-bar:nth-child(7) { animation-delay: 0.4s; }
+    .visualizer-bar:nth-child(8) { animation-delay: 0.3s; }
+    .visualizer-bar:nth-child(9) { animation-delay: 0.2s; }
+    .visualizer-bar:nth-child(10) { animation-delay: 0.1s; }
+    
+    .volume-note {
+        opacity: 0.6;
+        font-size: 12px;
+        margin-top: 20px;
+    }
+    
+    .error-message {
+        background: rgba(255, 107, 107, 0.2);
+        border: 1px solid #ff6b6b;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        color: #ff6b6b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('soundscape.index') }}" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Back
+</a>
+
+<div class="player-container">
+    <div class="player-card">
+        <div class="player-icon">
+            <i class="fas fa-{% if 'Rain' in soundscape.name %}cloud-rain{% elif 'Forest' in soundscape.name %}tree{% elif 'Ocean' in soundscape.name %}water{% elif 'Fire' in soundscape.name %}fire{% elif 'Coffee' in soundscape.name %}coffee{% else %}brain{% endif %}"></i>
+        </div>
+        
+        <h1 class="player-title">{{ soundscape.name }}</h1>
+        <p class="player-desc">{{ soundscape.description }}</p>
+        
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        
+        <div class="play-controls">
+            <button class="play-btn" id="playBtn" onclick="togglePlay()">
+                <i class="fas fa-play"></i> Play
+            </button>
+        </div>
+        
+        <div class="sound-mixer">
+            {% if soundscape.rain_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-cloud-rain"></i></div>
+                <label>Rain</label>
+                <input type="range" id="rainVolume" min="0" max="100" value="{{ soundscape.rain_volume }}" onchange="updateVolume('rain', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.thunder_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-bolt"></i></div>
+                <label>Thunder</label>
+                <input type="range" id="thunderVolume" min="0" max="100" value="{{ soundscape.thunder_volume }}" onchange="updateVolume('thunder', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.wind_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-wind"></i></div>
+                <label>Wind</label>
+                <input type="range" id="windVolume" min="0" max="100" value="{{ soundscape.wind_volume }}" onchange="updateVolume('wind', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.birds_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-dove"></i></div>
+                <label>Birds</label>
+                <input type="range" id="birdsVolume" min="0" max="100" value="{{ soundscape.birds_volume }}" onchange="updateVolume('birds', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.fire_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-fire"></i></div>
+                <label>Fire</label>
+                <input type="range" id="fireVolume" min="0" max="100" value="{{ soundscape.fire_volume }}" onchange="updateVolume('fire', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.waves_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-water"></i></div>
+                <label>Waves</label>
+                <input type="range" id="wavesVolume" min="0" max="100" value="{{ soundscape.waves_volume }}" onchange="updateVolume('waves', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.forest_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-tree"></i></div>
+                <label>Forest</label>
+                <input type="range" id="forestVolume" min="0" max="100" value="{{ soundscape.forest_volume }}" onchange="updateVolume('forest', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.cafe_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-mug-hot"></i></div>
+                <label>Cafe</label>
+                <input type="range" id="cafeVolume" min="0" max="100" value="{{ soundscape.cafe_volume }}" onchange="updateVolume('cafe', this.value)">
+            </div>
+            {% endif %}
+            
+            {% if soundscape.white_noise_volume > 0 %}
+            <div class="sound-control">
+                <div class="icon"><i class="fas fa-wave-square"></i></div>
+                <label>White Noise</label>
+                <input type="range" id="whiteNoiseVolume" min="0" max="100" value="{{ soundscape.white_noise_volume }}" onchange="updateVolume('whiteNoise', this.value)">
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="visualizer" id="visualizer" style="visibility: hidden;">
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+            <div class="visualizer-bar"></div>
+        </div>
+        
+        <p class="volume-note">
+            <i class="fas fa-info-circle"></i> Use the sliders to adjust individual sound volumes. Make sure your volume is turned up.
+        </p>
+    </div>
+</div>
+
+<script>
+    // Audio context and nodes
+    let audioContext = null;
+    let isPlaying = false;
+    let soundNodes = {};
+    let gainNode = null;
+    
+    // Sound URLs - using reliable free sound APIs
+    const soundUrls = {
+        rain: 'https://www.soundjay.com/nature/rain-01.mp3',
+        thunder: 'https://www.soundjay.com/nature/thunder-01.mp3',
+        wind: 'https://www.soundjay.com/nature/wind-howling-01.mp3',
+        birds: 'https://www.soundjay.com/nature/bird-chirp-01.mp3',
+        fire: 'https://www.soundjay.com/nature/fireplace-01.mp3',
+        waves: 'https://www.soundjay.com/nature/ocean-wave-01.mp3',
+        forest: 'https://www.soundjay.com/nature/forest-01.mp3',
+        cafe: 'https://www.soundjay.com/ambient/cafe-01.mp3',
+        whiteNoise: 'https://www.soundjay.com/ambient/white-noise-01.mp3'
+    };
+    
+    const activeSounds = {{ soundscape.to_dict()|tojson }};
+    
+    function showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+    }
+    
+    function hideError() {
+        document.getElementById('errorMessage').style.display = 'none';
+    }
+    
+    async function initAudio() {
+        if (!audioContext) {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                gainNode = audioContext.createGain();
+                gainNode.connect(audioContext.destination);
+                gainNode.gain.value = 0.7;
+            } catch (e) {
+                showError('Audio not supported in this browser: ' + e.message);
+                throw e;
+            }
+        }
+        
+        if (audioContext.state === 'suspended') {
+            try {
+                await audioContext.resume();
+            } catch (e) {
+                showError('Could not resume audio: ' + e.message);
+            }
+        }
+    }
+    
+    async function loadSound(soundName, url, volume) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            const arrayBuffer = await response.arrayBuffer();
+            const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+            
+            const source = audioContext.createBufferSource();
+            source.buffer = audioBuffer;
+            source.loop = true;
+            
+            const individualGain = audioContext.createGain();
+            individualGain.gain.value = volume / 100;
+            
+            source.connect(individualGain);
+            individualGain.connect(gainNode);
+            
+            soundNodes[soundName] = { source, gain: individualGain, buffer: audioBuffer };
+            return true;
+        } catch (error) {
+            console.log('Could not load ' + soundName + ': ' + error.message);
+            return false;
+        }
+    }
+    
+    async function togglePlay() {
+        hideError();
+        
+        const playBtn = document.getElementById('playBtn');
+        const visualizer = document.getElementById('visualizer');
+        
+        if (isPlaying) {
+            // Stop all sounds
+            Object.values(soundNodes).forEach(function(node) {
+                if (node.source) {
+                    try {
+                        node.source.stop();
+                    } catch (e) {}
+                }
+            });
+            soundNodes = {};
+            
+            playBtn.innerHTML = '<i class="fas fa-play"></i> Play';
+            playBtn.classList.remove('playing');
+            visualizer.style.visibility = 'hidden';
+            isPlaying = false;
+        } else {
+            try {
+                await initAudio();
+                
+                // Load and play active sounds
+                const loadPromises = [];
+                let loadedCount = 0;
+                let totalSounds = 0;
+                
+                if (activeSounds.rain_volume > 0) { totalSounds++; loadPromises.push(loadSound('rain', soundUrls.rain, activeSounds.rain_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.thunder_volume > 0) { totalSounds++; loadPromises.push(loadSound('thunder', soundUrls.thunder, activeSounds.thunder_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.wind_volume > 0) { totalSounds++; loadPromises.push(loadSound('wind', soundUrls.wind, activeSounds.wind_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.birds_volume > 0) { totalSounds++; loadPromises.push(loadSound('birds', soundUrls.birds, activeSounds.birds_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.fire_volume > 0) { totalSounds++; loadPromises.push(loadSound('fire', soundUrls.fire, activeSounds.fire_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.waves_volume > 0) { totalSounds++; loadPromises.push(loadSound('waves', soundUrls.waves, activeSounds.waves_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.forest_volume > 0) { totalSounds++; loadPromises.push(loadSound('forest', soundUrls.forest, activeSounds.forest_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.cafe_volume > 0) { totalSounds++; loadPromises.push(loadSound('cafe', soundUrls.cafe, activeSounds.cafe_volume).then(r => { if(r) loadedCount++; })); }
+                if (activeSounds.white_noise_volume > 0) { totalSounds++; loadPromises.push(loadSound('whiteNoise', soundUrls.whiteNoise, activeSounds.white_noise_volume).then(r => { if(r) loadedCount++; })); }
+                
+                await Promise.all(loadPromises);
+                
+                if (loadedCount === 0) {
+                    showError('Could not load any sounds. Please check your internet connection.');
+                    return;
+                }
+                
+                // Start playing
+                Object.values(soundNodes).forEach(function(node) {
+                    if (node.source) {
+                        try {
+                            node.source.start();
+                        } catch (e) {
+                            console.log('Error starting sound: ' + e.message);
+                        }
+                    }
+                });
+                
+                playBtn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+                playBtn.classList.add('playing');
+                visualizer.style.visibility = 'visible';
+                isPlaying = true;
+            } catch (error) {
+                showError('Error playing sounds: ' + error.message);
+            }
+        }
+    }
+    
+    function updateVolume(soundName, value) {
+        if (soundNodes[soundName] && soundNodes[soundName].gain) {
+            soundNodes[soundName].gain.gain.value = value / 100;
+        }
+    }
+</script>
+{% endblock %}

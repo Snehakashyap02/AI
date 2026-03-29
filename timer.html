@@ -1,0 +1,707 @@
+{% extends "base.html" %}
+
+{% block title %}Focus Timer - NeuroFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .focus-timer-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        padding: 40px 20px;
+    }
+    
+    .timer-card {
+        background: rgba(30, 41, 59, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        border-radius: 30px;
+        padding: 40px;
+        max-width: 480px;
+        margin: 0 auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(139, 92, 246, 0.1);
+    }
+    
+    .timer-circle {
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4);
+        position: relative;
+        animation: pulse 2s infinite;
+        transition: all 0.3s ease;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4); }
+        50% { box-shadow: 0 20px 80px rgba(139, 92, 246, 0.6); }
+    }
+    
+    .timer-circle.paused {
+        animation: none;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    
+    .timer-circle.running {
+        animation: glow 1.5s infinite;
+    }
+    
+    @keyframes glow {
+        0%, 100% { box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4); }
+        50% { box-shadow: 0 0 100px rgba(139, 92, 246, 0.8), 0 20px 60px rgba(139, 92, 246, 0.4); }
+    }
+    
+    .timer-display {
+        font-size: 56px;
+        font-weight: 700;
+        color: white;
+        font-family: 'Segoe UI', monospace;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .timer-label {
+        color: rgba(255,255,255,0.9);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-top: 5px;
+    }
+    
+    .preset-buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+    
+    .preset-btn {
+        background: rgba(139, 92, 246, 0.2);
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        color: #e2e8f0;
+        padding: 10px 18px;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 13px;
+    }
+    
+    .preset-btn:hover, .preset-btn.active {
+        background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+    }
+    
+    .control-buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 25px;
+    }
+    
+    .control-btn {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+    
+    .control-btn.start {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+    }
+    
+    .control-btn.pause {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+    }
+    
+    .control-btn.stop {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+    }
+    
+    .control-btn:hover {
+        transform: scale(1.1);
+    }
+    
+    .adjust-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin: 15px 0;
+    }
+    
+    .adjust-btn {
+        background: rgba(139, 92, 246, 0.2);
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        color: #e2e8f0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .adjust-btn:hover {
+        background: rgba(139, 92, 246, 0.4);
+        transform: scale(1.1);
+    }
+    
+    .adjust-label {
+        color: #cbd5e1;
+        font-size: 13px;
+    }
+    
+    .task-select-wrapper {
+        margin: 20px 0;
+    }
+    
+    .task-select-wrapper select {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        color: #f1f5f9;
+        border-radius: 12px;
+        padding: 12px 15px;
+        width: 100%;
+    }
+    
+    .task-select-wrapper select:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+    
+    .task-select-wrapper select option {
+        background: #1e293b;
+        color: #f1f5f9;
+    }
+    
+    .stats-card {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 25px;
+    }
+    
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+    }
+    
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    
+    .stat-label {
+        color: #cbd5e1;
+        font-size: 14px;
+    }
+    
+    .stat-value {
+        color: #f1f5f9;
+        font-weight: 600;
+        font-size: 16px;
+    }
+    
+    .stat-value.highlight {
+        color: #8b5cf6;
+    }
+    
+    .progress-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: conic-gradient(#8b5cf6 {{ (today_focus_minutes / (current_user.daily_goal_hours * 60)) * 100 }}%, rgba(255,255,255,0.1) 0%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .progress-circle-inner {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #1e293b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: white;
+        font-weight: 600;
+    }
+    
+    .quick-links {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+    }
+    
+    .quick-link {
+        flex: 1;
+        background: rgba(139, 92, 246, 0.2);
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        color: #e2e8f0;
+        padding: 10px;
+        border-radius: 12px;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s;
+        font-size: 12px;
+    }
+    
+    .quick-link:hover {
+        background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+        border-color: transparent;
+        transform: translateY(-2px);
+        color: white !important;
+    }
+    
+    .page-title {
+        color: #f1f5f9;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 26px;
+        font-weight: 600;
+    }
+    
+    .page-title i {
+        color: #8b5cf6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="focus-timer-container">
+    <h2 class="page-title"><i class="fas fa-brain me-2"></i>Focus Timer</h2>
+
+    <div class="timer-card">
+        <!-- Timer Circle -->
+        <div class="timer-circle" id="timerCircle">
+            <div>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="timer-label" id="timerLabel">Ready to Focus</div>
+            </div>
+        </div>
+
+        <!-- Preset Duration Buttons -->
+        <div class="preset-buttons">
+            <button class="preset-btn active" onclick="setDuration(25)">25 min</button>
+            <button class="preset-btn" onclick="setDuration(45)">45 min</button>
+            <button class="preset-btn" onclick="setDuration(60)">60 min</button>
+            <button class="preset-btn" onclick="setDuration(90)">90 min</button>
+        </div>
+
+        <!-- Time Adjustment -->
+        <div class="adjust-controls">
+            <button class="adjust-btn" onclick="adjustTime(-5)" title="-5 min">
+                <i class="fas fa-minus"></i>
+            </button>
+            <span class="adjust-label">Adjust Time</span>
+            <button class="adjust-btn" onclick="adjustTime(5)" title="+5 min">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+
+        <!-- Task Selection -->
+        <div class="task-select-wrapper">
+            <select class="form-select" id="taskSelect">
+                <option value="">🎯 No specific task</option>
+                {% for task in tasks %}
+                <option value="{{ task.id }}">{{ task.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="control-buttons">
+            <button class="control-btn start" id="startBtn" onclick="startTimer()" title="Start">
+                <i class="fas fa-play"></i>
+            </button>
+            <button class="control-btn pause d-none" id="pauseBtn" onclick="pauseTimer()" title="Pause">
+                <i class="fas fa-pause"></i>
+            </button>
+            <button class="control-btn stop" id="stopBtn" onclick="stopTimer()" title="Stop">
+                <i class="fas fa-stop"></i>
+            </button>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="stats-card">
+            <div class="stat-item">
+                <span class="stat-label">Today's Focus</span>
+                <span class="stat-value highlight">{{ (today_focus_minutes or 0) // 60 }}h {{ (today_focus_minutes or 0) % 60 }}m</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Daily Goal</span>
+                <span class="stat-value">{{ current_user.daily_goal_hours }}h</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Progress</span>
+                <div class="progress-circle">
+                    <div class="progress-circle-inner">
+                        {{ "%.0f"|format((today_focus_minutes / (current_user.daily_goal_hours * 60)) * 100) }}%
+                    </div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Sessions Today</span>
+                <span class="stat-value highlight">{{ today_sessions|length }}</span>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="quick-links">
+            <a href="{{ url_for('focus.history') }}" class="quick-link">
+                <i class="fas fa-history"></i> History
+            </a>
+            <a href="{{ url_for('focus.stats') }}" class="quick-link">
+                <i class="fas fa-chart-bar"></i> Statistics
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Timer state
+var timerInterval = null;
+var timeLeft = 25 * 60;
+var currentDuration = 25;
+var isRunning = false;
+var sessionData = {};
+var sessionStartTime = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateDisplay();
+    checkActiveSession();
+});
+
+function checkActiveSession() {
+    var savedTime = localStorage.getItem('neuroflow_timeLeft');
+    var savedRunning = localStorage.getItem('neuroflow_isRunning');
+    var savedDuration = localStorage.getItem('neuroflow_currentDuration');
+    var savedStartTime = localStorage.getItem('neuroflow_startTime');
+    
+    if (savedTime !== null) {
+        timeLeft = parseInt(savedTime);
+        isRunning = savedRunning === 'true';
+        currentDuration = savedDuration ? parseInt(savedDuration) : 25;
+        sessionStartTime = savedStartTime ? parseInt(savedStartTime) : null;
+        
+        if (isRunning && sessionStartTime) {
+            document.getElementById('startBtn').classList.add('d-none');
+            document.getElementById('pauseBtn').classList.remove('d-none');
+            document.getElementById('timerLabel').textContent = 'Focusing...';
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+        updateDisplay();
+    }
+}
+
+// Audio functions
+var audioContext = null;
+
+function initAudio() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    return audioContext;
+}
+
+function playTone(frequency, duration, type) {
+    try {
+        var ctx = initAudio();
+        var oscillator = ctx.createOscillator();
+        var gainNode = ctx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        oscillator.frequency.value = frequency;
+        oscillator.type = type || 'sine';
+        gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+        oscillator.start(ctx.currentTime);
+        oscillator.stop(ctx.currentTime + duration);
+    } catch (e) {
+        console.log('Audio not supported');
+    }
+}
+
+function playStartSound() {
+    playTone(600, 0.15);
+    setTimeout(function() { playTone(800, 0.15); }, 100);
+}
+
+function playPauseSound() {
+    playTone(400, 0.2);
+}
+
+function playStopSound() {
+    playTone(300, 0.2);
+    setTimeout(function() { playTone(200, 0.3); }, 150);
+}
+
+function playCompleteSound() {
+    playTone(523, 0.15);
+    setTimeout(function() { playTone(659, 0.15); }, 150);
+    setTimeout(function() { playTone(784, 0.15); }, 300);
+    setTimeout(function() { playTone(1047, 0.3); }, 450);
+}
+
+function playTickSound() {
+    playTone(800, 0.05, 'square');
+}
+
+function setDuration(minutes) {
+    if (isRunning) return;
+    
+    currentDuration = minutes;
+    timeLeft = minutes * 60;
+    
+    var buttons = document.querySelectorAll('.preset-btn');
+    buttons.forEach(function(btn) {
+        btn.classList.remove('active');
+    });
+    
+    var buttonTexts = ['25', '45', '60', '90'];
+    var buttonIndex = buttonTexts.indexOf(String(minutes));
+    if (buttonIndex >= 0 && buttons[buttonIndex]) {
+        buttons[buttonIndex].classList.add('active');
+    }
+    
+    updateDisplay();
+}
+
+function adjustTime(minutes) {
+    if (isRunning) return;
+    
+    timeLeft += minutes * 60;
+    if (timeLeft < 60) timeLeft = 60;
+    if (timeLeft > 180 * 60) timeLeft = 180 * 60;
+    
+    currentDuration = Math.round(timeLeft / 60);
+    updateDisplay();
+}
+
+function startTimer() {
+    if (isRunning) return;
+    
+    var duration = currentDuration;
+    var timeLeftMinutes = Math.round(timeLeft / 60);
+    if (timeLeftMinutes !== currentDuration) {
+        currentDuration = timeLeftMinutes;
+    }
+    
+    if (duration < 1) duration = 1;
+    if (duration > 180) duration = 180;
+    
+    isRunning = true;
+    sessionStartTime = Date.now();
+    
+    document.getElementById('startBtn').classList.add('d-none');
+    document.getElementById('pauseBtn').classList.remove('d-none');
+    document.getElementById('timerLabel').textContent = 'Focusing...';
+    
+    playStartSound();
+    
+    // Start focus session
+    fetch('{{ url_for("focus.start_session") }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            task_id: document.getElementById('taskSelect').value || null,
+            duration: duration
+        })
+    }).then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.session_id) {
+            sessionData.sessionId = data.session_id;
+        }
+    })
+    .catch(function(err) {
+        console.log('Session start error:', err);
+    });
+    
+    timerInterval = setInterval(updateTimer, 1000);
+    updateMiniTimer();
+}
+
+function pauseTimer() {
+    isRunning = false;
+    clearInterval(timerInterval);
+    playPauseSound();
+    document.getElementById('startBtn').classList.remove('d-none');
+    document.getElementById('pauseBtn').classList.add('d-none');
+    document.getElementById('timerLabel').textContent = 'Paused';
+    updateMiniTimer();
+}
+
+function stopTimer() {
+    isRunning = false;
+    clearInterval(timerInterval);
+    playStopSound();
+    
+    var sessionId = sessionData.sessionId;
+    var wasCompleted = timeLeft <= 0 || (currentDuration * 60 - timeLeft) >= 60;  // Complete if ran >=1 min or finished
+    
+    // Always save with correct duration
+    if (sessionStartTime && sessionId) {
+        var elapsedSeconds = Math.floor((Date.now() - sessionStartTime) / 1000);
+        var elapsedMinutes = Math.ceil(elapsedSeconds / 60);
+        wasCompleted = elapsedMinutes >= 1;
+    }
+    
+    if (sessionId) {
+        fetch('/focus/session/' + sessionId + '/end', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                completed: wasCompleted,
+                interruptions: 0
+            })
+        }).then(function(r) { return r.json(); }).then(function(data) {
+            showNotification('Focus session saved! Status: ' + (wasCompleted ? 'Complete' : 'Incomplete') + ', Duration: ' + Math.floor((currentDuration * 60 - timeLeft) / 60) + ' min');
+            setTimeout(function() {
+                window.location.reload();  // Reload timer page
+            }, 1500);
+        }).catch(function(err) {
+            console.log('Session end error:', err);
+            location.reload();
+        });
+    } else {
+        showNotification('Timer stopped - no session data to save');
+        location.reload();
+    }
+    
+    timeLeft = currentDuration * 60;
+    sessionData = {};
+    sessionStartTime = null;
+    localStorage.removeItem('neuroflow_timeLeft');
+    localStorage.removeItem('neuroflow_isRunning');
+    localStorage.removeItem('neuroflow_currentDuration');
+    localStorage.removeItem('neuroflow_startTime');
+    
+    document.getElementById('startBtn').classList.remove('d-none');
+    document.getElementById('pauseBtn').classList.add('d-none');
+    document.getElementById('timerLabel').textContent = 'Ready to Focus';
+    updateDisplay();
+    hideMiniTimer();
+}
+
+function updateTimer() {
+    timeLeft--;
+    updateDisplay();
+    updateMiniTimer();
+    
+    localStorage.setItem('neuroflow_timeLeft', timeLeft);
+    localStorage.setItem('neuroflow_isRunning', isRunning);
+    localStorage.setItem('neuroflow_currentDuration', currentDuration);
+    localStorage.setItem('neuroflow_startTime', sessionStartTime);
+    
+    if (timeLeft <= 10 && timeLeft > 0) {
+        playTickSound();
+    }
+    
+    if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        playCompleteSound();
+        
+        localStorage.removeItem('neuroflow_timeLeft');
+        localStorage.removeItem('neuroflow_isRunning');
+        localStorage.removeItem('neuroflow_currentDuration');
+        localStorage.removeItem('neuroflow_startTime');
+        
+        if (sessionData.sessionId) {
+            fetch('/focus/session/' + sessionData.sessionId + '/end', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    completed: true,
+                    interruptions: 0
+                })
+            }).then(function(r) { return r.json(); }).then(function(data) {
+                showNotification('🎉 Focus session complete! Focus score: ' + Math.round(data.focus_score || 100) + '%');
+                setTimeout(function() {
+                    window.location.href = '{{ url_for("focus.history") }}';
+                }, 2000);
+            });
+        }
+        
+        timeLeft = currentDuration * 60;
+        sessionData = {};
+        sessionStartTime = null;
+        document.getElementById('startBtn').classList.remove('d-none');
+        document.getElementById('pauseBtn').classList.add('d-none');
+        document.getElementById('timerLabel').textContent = 'Ready to Focus';
+        updateDisplay();
+    }
+}
+
+function updateDisplay() {
+    var minutes = Math.floor(timeLeft / 60);
+    var seconds = timeLeft % 60;
+    document.getElementById('timerDisplay').textContent = 
+        String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+}
+
+function updateMiniTimer() {
+    var miniTimer = document.getElementById('miniTimer');
+    var miniDisplay = document.getElementById('miniTimerDisplay');
+    var miniStatus = document.getElementById('miniTimerStatus');
+    
+    if (miniTimer && miniDisplay) {
+        var minutes = Math.floor(timeLeft / 60);
+        var seconds = timeLeft % 60;
+        miniDisplay.textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        
+        if (isRunning) {
+            miniTimer.style.display = 'block';
+            miniStatus.textContent = 'Running';
+        } else {
+            miniStatus.textContent = 'Paused';
+        }
+    }
+}
+
+function hideMiniTimer() {
+    var miniTimer = document.getElementById('miniTimer');
+    if (miniTimer) {
+        miniTimer.style.display = 'none';
+    }
+}
+
+function showNotification(message) {
+    var notification = document.createElement('div');
+    notification.style.cssText = 'position:fixed;top:20px;right:20px;background:linear-gradient(135deg,#10b981,#059669);color:white;padding:15px 25px;border-radius:12px;z-index:10000;box-shadow:0 10px 30px rgba(0,0,0,0.3);animation:fadeInUp 0.5s ease-out;';
+    notification.innerHTML = '<i class="fas fa-check-circle me-2"></i>' + message;
+    document.body.appendChild(notification);
+    
+    setTimeout(function() {
+        notification.remove();
+    }, 4000);
+}
+</script>
+{% endblock %}
+

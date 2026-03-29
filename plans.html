@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+
+{% block title %}Study Plans - NeuroFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .theme-selector {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        justify-content: center;
+    }
+    
+    .theme-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 3px solid transparent;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    
+    .theme-btn:hover, .theme-btn.active {
+        transform: scale(1.15);
+        border-color: white;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+    
+    /* Theme: Default Dark */
+    .theme-default .study-container {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%) !important;
+    }
+    
+    /* Theme: Animal/Nature */
+    .theme-animal .study-container {
+        background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%) !important;
+        background-image: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1920'),
+            linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%) !important;
+        background-size: cover !important;
+        background-blend-mode: overlay !important;
+    }
+    
+    /* Theme: Flower/Nature */
+    .theme-flower .study-container {
+        background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 50%, #a78bfa 100%) !important;
+        background-image: url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1920'),
+            linear-gradient(135deg, #7c3aed 0%, #8b5cf6 50%, #a78bfa 100%) !important;
+        background-size: cover !important;
+        background-blend-mode: overlay !important;
+    }
+    
+    /* Theme: Cute/Pastel */
+    .theme-cute .study-container {
+        background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f9a8d4 100%) !important;
+        background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920'),
+            linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f9a8d4 100%) !important;
+        background-size: cover !important;
+        background-blend-mode: overlay !important;
+    }
+    
+    /* Theme: Ocean */
+    .theme-ocean .study-container {
+        background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0284c7 100%) !important;
+    }
+    
+    /* Theme: Sunset */
+    .theme-sunset .study-container {
+        background: linear-gradient(135deg, #7c2d12 0%, #c2410c 50%, #ea580c 100%) !important;
+    }
+    
+    /* Theme: Forest */
+    .theme-forest .study-container {
+        background: linear-gradient(135deg, #14532d 0%, #166534 50%, #15803d 100%) !important;
+    }
+    
+    /* Theme: Solid Colors */
+    .theme-solid-blue .study-container {
+        background: #1e3a8a !important;
+    }
+    
+    .theme-solid-purple .study-container {
+        background: #581c87 !important;
+    }
+    
+    .theme-solid-pink .study-container {
+        background: #831843 !important;
+    }
+    
+    .theme-solid-teal .study-container {
+        background: #134e4a !important;
+    }
+    
+    /* Update text colors for light themes */
+    .theme-cute .page-header h2,
+    .theme-cute .section-title,
+    .theme-cute .plan-title,
+    .theme-cute .plan-info-item,
+    .theme-cute .plan-progress-text,
+    .theme-cute .empty-state h4,
+    .theme-cute .empty-state p,
+    .theme-cute .empty-state a {
+        color: #1f2937 !important;
+    }
+    
+    .theme-cute .page-header {
+        background: linear-gradient(135deg, #f9a8d4, #f472b6) !important;
+    }
+    
+    .theme-cute .plan-card {
+        background: rgba(255, 255, 255, 0.9) !important;
+        border-color: rgba(236, 72, 153, 0.3) !important;
+    }
+    
+    .theme-cute .empty-state {
+        background: rgba(255, 255, 255, 0.8) !important;
+    }
+    
+    .theme-cute .plan-info-item i,
+    .theme-cute .section-title i {
+        color: #db2777 !important;
+    }
+    
+    .study-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        padding: 40px 20px;
+    }
+    
+    .page-header {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        padding: 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(245, 158, 11, 0.3);
+    }
+    
+    .page-header h2 {
+        color: white;
+        margin: 0;
+    }
+    
+    .page-header h2 i {
+        margin-right: 10px;
+    }
+    
+    .section-title {
+        color: #f1f5f9;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title i {
+        color: #f59e0b;
+    }
+    
+    .plan-card {
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        border-radius: 16px;
+        transition: all 0.3s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .plan-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(245, 158, 11, 0.6);
+        box-shadow: 0 20px 40px rgba(245, 158, 11, 0.2);
+    }
+    
+    .plan-card-body {
+        padding: 1.5rem;
+    }
+    
+    .plan-title {
+        color: #f1f5f9;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .plan-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .plan-info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #cbd5e1;
+        font-size: 0.9rem;
+    }
+    
+    .plan-info-item i {
+        color: #f59e0b;
+        width: 20px;
+    }
+    
+    .plan-progress {
+        background: rgba(245, 158, 11, 0.2);
+        border-radius: 10px;
+        height: 10px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+    
+    .plan-progress-bar {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.5s ease;
+    }
+    
+    .plan-progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #cbd5e1;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+    }
+    
+    .plan-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-plan {
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-view {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: white;
+    }
+    
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+        color: white;
+    }
+    
+    .btn-convert {
+        background: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        color: #10b981;
+    }
+    
+    .btn-convert:hover {
+        background: rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+    
+    .completed-badge {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        border-radius: 16px;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        color: #f59e0b;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state h4 {
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state p {
+        color: #94a3b8;
+    }
+    
+    .empty-state a {
+        color: #f59e0b;
+        font-weight: 600;
+    }
+    
+    .empty-state a:hover {
+        color: #fbbf24;
+    }
+    
+    .create-btn {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .create-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+    
+    .completed-plan {
+        opacity: 0.85;
+    }
+    
+    .completed-plan:hover {
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="study-container" id="studyContainer">
+    <div class="container-fluid">
+        <!-- Theme Selector -->
+        <div class="theme-selector">
+            <button class="theme-btn active" onclick="setTheme('default')" style="background: linear-gradient(135deg, #0f172a, #1e293b);" title="Default Dark">
+                🌙
+            </button>
+            <button class="theme-btn" onclick="setTheme('animal')" style="background: linear-gradient(135deg, #064e3b, #047857);" title="Nature">
+                🌿
+            </button>
+            <button class="theme-btn" onclick="setTheme('flower')" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);" title="Flower">
+                🌸
+            </button>
+            <button class="theme-btn" onclick="setTheme('cute')" style="background: linear-gradient(135deg, #fce7f3, #f9a8d4);" title="Cute Pastel">
+                🌺
+            </button>
+            <button class="theme-btn" onclick="setTheme('ocean')" style="background: linear-gradient(135deg, #0369a1, #0284c7);" title="Ocean">
+                🌊
+            </button>
+            <button class="theme-btn" onclick="setTheme('sunset')" style="background: linear-gradient(135deg, #c2410c, #ea580c);" title="Sunset">
+                🌅
+            </button>
+            <button class="theme-btn" onclick="setTheme('forest')" style="background: linear-gradient(135deg, #14532d, #15803d);" title="Forest">
+                🌲
+            </button>
+            <button class="theme-btn" onclick="setTheme('solid-blue')" style="background: #1e3a8a;" title="Solid Blue">
+                🔵
+            </button>
+            <button class="theme-btn" onclick="setTheme('solid-purple')" style="background: #581c87;" title="Solid Purple">
+                🟣
+            </button>
+            <button class="theme-btn" onclick="setTheme('solid-pink')" style="background: #831843;" title="Solid Pink">
+                🩷
+            </button>
+            <button class="theme-btn" onclick="setTheme('solid-teal')" style="background: #134e4a;" title="Solid Teal">
+                🩵
+            </button>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h2><i class="fas fa-graduation-cap"></i> Study Plans</h2>
+                <a href="{{ url_for('study.create_plan') }}" class="create-btn">
+                    <i class="fas fa-plus me-2"></i>Create Plan
+                </a>
+            </div>
+
+        <!-- Active Plans -->
+        <h3 class="section-title"><i class="fas fa-play-circle"></i> Active Plans</h3>
+        <div class="row mb-5">
+            {% if active_plans %}
+                {% for plan in active_plans %}
+                <div class="col-md-6 mb-4">
+                    <div class="plan-card">
+                        <div class="plan-card-body">
+                            <h5 class="plan-title">{{ plan.title }}</h5>
+                            
+                            <div class="plan-info">
+                                <div class="plan-info-item">
+                                    <i class="fas fa-book"></i>
+                                    <span>{{ plan.subject }}</span>
+                                </div>
+                                <div class="plan-info-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Due: {{ plan.deadline.strftime('%b %d, %Y') }}</span>
+                                </div>
+                                <div class="plan-info-item">
+                                    <i class="fas fa-signal"></i>
+                                    <span>{{ plan.difficulty_level.upper() }} Difficulty</span>
+                                </div>
+                                <div class="plan-info-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>{{ plan.daily_available_hours }}h daily</span>
+                                </div>
+                            
+                            <div class="plan-progress-text">
+                                <span>Progress</span>
+                                <span style="color: #f59e0b; font-weight: 600;">{{ "%.0f"|format(plan.progress_percentage) }}%</span>
+                            </div>
+                            <div class="plan-progress">
+                                <div class="plan-progress-bar" style="width: {{ plan.progress_percentage }}%;"></div>
+                            
+                            <div class="plan-actions">
+                                <a href="{{ url_for('study.view_plan', plan_id=plan.id) }}" class="btn btn-plan btn-view">
+                                    <i class="fas fa-eye me-1"></i> View Plan
+                                </a>
+                                <form method="POST" action="{{ url_for('study.convert_to_tasks', plan_id=plan.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-plan btn-convert">
+                                        <i class="fas fa-tasks me-1"></i> Convert to Tasks
+                                    </button>
+                                </form>
+                            </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-book-open"></i>
+                    <h4>No active study plans</h4>
+                    <p>Create your first study plan to start learning effectively!</p>
+                    <a href="{{ url_for('study.create_plan') }}"><i class="fas fa-plus me-2"></i>Create your first plan</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Completed Plans -->
+        <h3 class="section-title"><i class="fas fa-check-circle"></i> Completed Plans</h3>
+        <div class="row">
+            {% if completed_plans %}
+                {% for plan in completed_plans %}
+                <div class="col-md-6 mb-4">
+                    <div class="plan-card completed-plan">
+                        <div class="plan-card-body">
+                            <h5 class="plan-title">{{ plan.title }}</h5>
+                            
+                            <div class="plan-info">
+                                <div class="plan-info-item">
+                                    <i class="fas fa-book"></i>
+                                    <span>{{ plan.subject }}</span>
+                                </div>
+                                <div class="plan-info-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Completed: {{ plan.completed_at.strftime('%b %d, %Y') if plan.completed_at else 'N/A' }}</span>
+                                </div>
+                            
+                            <div>
+                                <span class="completed-badge"><i class="fas fa-check me-1"></i> Completed</span>
+                            </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+            <div class="col-12">
+                <div class="empty-state" style="opacity: 0.7;">
+                    <i class="fas fa-trophy"></i>
+                    <h4>No completed plans yet</h4>
+                    <p>Complete your first study plan to see it here!</p>
+                </div>
+            {% endif %}
+        </div>
+</div>
+
+<script>
+function setTheme(themeName) {
+    // Remove all theme classes
+    document.getElementById('studyContainer').classList.remove('theme-default', 'theme-animal', 'theme-flower', 'theme-cute', 'theme-ocean', 'theme-sunset', 'theme-forest', 'theme-solid-blue', 'theme-solid-purple', 'theme-solid-pink', 'theme-solid-teal');
+    
+    // Add selected theme class
+    document.getElementById('studyContainer').classList.add('theme-' + themeName);
+    
+    // Update button states
+    var buttons = document.querySelectorAll('.theme-btn');
+    buttons.forEach(function(btn) {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Save preference
+    localStorage.setItem('neuroflow_study_theme', themeName);
+}
+
+// Load saved theme on page load
+document.addEventListener('DOMContentLoaded', function() {
+    var savedTheme = localStorage.getItem('neuroflow_study_theme');
+    if (savedTheme) {
+        setTheme(savedTheme);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - StudyHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: 400px;
+        overflow-y: auto;
+        border: 1px solid #3d3d5c;
+        border-radius: 10px;
+        padding: 15px;
+        background: #1a1a2e;
+        margin-bottom: 15px;
+    }
+    
+    .chat-message {
+        margin-bottom: 15px;
+        padding: 12px 15px;
+        border-radius: 15px;
+        max-width: 80%;
+    }
+    
+    .chat-message.user {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        margin-left: auto;
+        border-bottom-right-radius: 3px;
+    }
+    
+    .chat-message.ai {
+        background: #2d2d44;
+        border: 1px solid #3d3d5c;
+        color: #e0e0e0;
+        margin-right: auto;
+        border-bottom-left-radius: 3px;
+    }
+    
+    .chat-message .time {
+        font-size: 10px;
+        opacity: 0.7;
+        margin-top: 5px;
+    }
+    
+    .typing-indicator {
+        display: inline-block;
+        padding: 10px 15px;
+        background: #2d2d44;
+        border: 1px solid #3d3d5c;
+        border-radius: 15px;
+        margin-right: auto;
+    }
+    
+    .typing-indicator span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #667eea;
+        border-radius: 50%;
+        margin: 0 2px;
+        animation: bounce 1.4s infinite ease-in-out both;
+    }
+    
+    .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes bounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+    
+    .quick-questions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+    
+    .quick-question {
+        background: #2d2d44;
+        border: 1px solid #3d3d5c;
+        color: #e0e0e0;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .quick-question:hover {
+        background: #667eea;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="fas fa-robot"></i> AI Assistant</h2>
+
+    <div class="row">
+        <!-- Left Column: Productivity & Stats -->
+        <div class="col-md-4 mb-4">
+            <!-- Productivity Score -->
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Productivity Score</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div id="scoreDisplay">
+                        <h1 class="display-4 text-primary" id="productivityScore">-</h1>
+                        <p id="productivityLevel" class="lead"></p>
+                        <div id="scoreDetails" class="small text-muted"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Streak -->
+            <div class="card mb-3">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-fire"></i> Streak</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 id="streakCount" class="text-warning">-</h2>
+                    <p class="text-muted">Consecutive productive days</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('tasks.add_task') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus"></i> Add New Task
+                        </a>
+                        <a href="{{ url_for('focus.timer') }}" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-clock"></i> Start Focus Timer
+                        </a>
+                        <a href="{{ url_for('study.plans') }}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-book"></i> View Study Plans
+                        </a>
+                        <a href="{{ url_for('srs.index') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-brain"></i> Review Flashcards
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Chat & Recommendations -->
+        <div class="col-md-8 mb-4">
+            <!-- AI Chat -->
+            <div class="card mb-4">
+                <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="mb-0"><i class="fas fa-comments"></i> Chat with AI Assistant</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chat-container" id="chatContainer">
+                        <div class="chat-message ai">
+                            <div>Hello! I'm your AI assistant. I can help you with:</div>
+                            <ul>
+                                <li>Task management and organization</li>
+                                <li>Focus time optimization</li>
+                                <li>Weekly progress insights</li>
+                                <li>Productivity tips and recommendations</li>
+                            </ul>
+                            <div class="time">Just now</div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-questions">
+                        <button class="quick-question" onclick="askAI('What tasks should I do today?')">What tasks should I do today?</button>
+                        <button class="quick-question" onclick="askAI('How can I improve my productivity?')">How can I improve?</button>
+                        <button class="quick-question" onclick="askAI('What is my focus pattern?')">My focus pattern?</button>
+                        <button class="quick-question" onclick="askAI('Give me productivity tips')">Productivity tips</button>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="text" id="chatInput" class="form-control" placeholder="Ask me anything..." onkeypress="handleKeyPress(event)">
+                        <button class="btn btn-primary" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb"></i> AI Recommendations</h5>
+                </div>
+                <div class="card-body" id="recommendationsContainer">
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <p>Loading recommendations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insights -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Weekly Insights</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="insightsRow"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadProductivityScore();
+    loadRecommendations();
+    loadInsights();
+});
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+function addMessage(content, isUser) {
+    const container = document.getElementById('chatContainer');
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `chat-message ${isUser ? 'user' : 'ai'}`;
+    messageDiv.innerHTML = `
+        <div>${content}</div>
+        <div class="time">${time}</div>
+    `;
+    
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+    const container = document.getElementById('chatContainer');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'typing-indicator';
+    typingDiv.id = 'typingIndicator';
+    typingDiv.innerHTML = '<span></span><span></span><span></span>';
+    container.appendChild(typingDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+    const typing = document.getElementById('typingIndicator');
+    if (typing) typing.remove();
+}
+
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message
+    addMessage(message, true);
+    input.value = '';
+    
+    // Show typing indicator
+    showTyping();
+    
+    try {
+        const response = await fetch('{{ url_for("ai.ai_lifeos_agent") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ message: message })
+        });
+        
+        const data = await response.json();
+        
+        hideTyping();
+        
+        if (data.ok) {
+            addMessage(data.answer, false);
+        } else {
+            addMessage('Sorry, I could not process your request. Please try again.', false);
+        }
+    } catch (error) {
+        hideTyping();
+        addMessage('Error connecting to AI. Please check your internet connection.', false);
+    }
+}
+
+function askAI(question) {
+    document.getElementById('chatInput').value = question;
+    sendMessage();
+}
+
+async function loadProductivityScore() {
+    try {
+        const response = await fetch('{{ url_for("ai.get_productivity_score") }}');
+        const data = await response.json();
+
+        document.getElementById('productivityScore').textContent = data.score;
+        document.getElementById('productivityLevel').textContent = data.level;
+        document.getElementById('streakCount').textContent = data.streak;
+        
+        const details = `
+            <div>Completed Tasks: <strong>${data.completed_tasks}</strong></div>
+            <div>Focus Hours: <strong>${data.focus_hours}h / ${data.goal_hours}h</strong></div>
+        `;
+        document.getElementById('scoreDetails').innerHTML = details;
+    } catch (error) {
+        console.error('Error loading productivity score:', error);
+    }
+}
+
+async function loadRecommendations() {
+    try {
+        const response = await fetch('{{ url_for("ai.get_recommendations") }}');
+        const recommendations = await response.json();
+
+        const container = document.getElementById('recommendationsContainer');
+        
+        if (recommendations.length === 0) {
+            container.innerHTML = '<p class="text-muted">No recommendations at this time.</p>';
+            return;
+        }
+
+        container.innerHTML = '';
+
+        recommendations.forEach(rec => {
+            const div = document.createElement('div');
+            div.className = 'alert alert-info mb-2';
+            div.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">${rec.icon} ${rec.title}</h6>
+                        <p class="mb-0 small">${rec.message}</p>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    } catch (error) {
+        console.error('Error loading recommendations:', error);
+    }
+}
+
+async function loadInsights() {
+    try {
+        const response = await fetch('{{ url_for("ai.get_insights") }}');
+        const insights = await response.json();
+
+        const row = document.getElementById('insightsRow');
+        
+        const metrics = [
+            { label: 'Tasks Created', value: insights.weekly_tasks_created, icon: 'fa-plus-circle', color: 'text-primary' },
+            { label: 'Tasks Completed', value: insights.weekly_tasks_completed, icon: 'fa-check-circle', color: 'text-success' },
+            { label: 'Completion Rate', value: insights.completion_rate + '%', icon: 'fa-percentage', color: 'text-info' },
+            { label: 'Weekly Focus', value: insights.weekly_focus_hours + 'h', icon: 'fa-clock', color: 'text-warning' },
+            { label: 'Daily Avg', value: insights.average_daily_focus + 'h', icon: 'fa-chart-line', color: 'text-secondary' },
+            { label: 'Productive Day', value: insights.most_productive_day, icon: 'fa-trophy', color: 'text-warning' }
+        ];
+
+        row.innerHTML = '';
+        metrics.forEach(metric => {
+            const col = document.createElement('div');
+            col.className = 'col-md-4 col-lg-2 mb-3';
+            col.innerHTML = `
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <i class="fas ${metric.icon} ${metric.color} fa-2x mb-2"></i>
+                        <h6 class="text-muted">${metric.label}</h6>
+                        <h4 class="${metric.color}">${metric.value}</h4>
+                    </div>
+                </div>
+            `;
+            row.appendChild(col);
+        });
+    } catch (error) {
+        console.error('Error loading insights:', error);
+    }
+}
+</script>
+{% endblock %}

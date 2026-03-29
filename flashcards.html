@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Flashcards - {{ note.title }} - AI LifeOS{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Flashcards - {{ note.title }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('knowledge.view_note', note_id=note.id) }}" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    {% if flashcards %}
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div id="flashcardContainer">
+                        {% for fc in flashcards %}
+                        <div class="flashcard text-center p-5" style="cursor: pointer; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px; min-height: 300px; display: flex; align-items: center; justify-content: center; {% if loop.first %}{% else %}display: none;{% endif %}" onclick="toggleFlashcard(this)">
+                            <div>
+                                <h5 class="mb-3">Question</h5>
+                                <p class="lead">{{ fc.question }}</p>
+                                <small class="text-light">(Click to reveal answer)</small>
+                                <div class="answer d-none mt-4" style="border-top: 1px solid white; padding-top: 20px;">
+                                    <h5 class="mb-3">Answer</h5>
+                                    <p>{{ fc.answer }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <button class="btn btn-primary me-2" onclick="previousCard()">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </button>
+                        <span id="cardCounter" class="mx-2">1 / {{ flashcards|length }}</span>
+                        <button class="btn btn-primary" onclick="nextCard()">
+                            <i class="fas fa-chevron-right"></i> Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No flashcards generated yet.
+    </div>
+    {% endif %}
+</div>
+
+<script>
+let currentCard = 0;
+const cards = document.querySelectorAll('.flashcard');
+
+function toggleFlashcard(element) {
+    const answer = element.querySelector('.answer');
+    answer.classList.toggle('d-none');
+}
+
+function nextCard() {
+    if (currentCard < cards.length - 1) {
+        cards[currentCard].style.display = 'none';
+        currentCard++;
+        cards[currentCard].style.display = 'flex';
+        updateCounter();
+    }
+}
+
+function previousCard() {
+    if (currentCard > 0) {
+        cards[currentCard].style.display = 'none';
+        currentCard--;
+        cards[currentCard].style.display = 'flex';
+        updateCounter();
+    }
+}
+
+function updateCounter() {
+    document.getElementById('cardCounter').textContent = `${currentCard + 1} / {{ flashcards|length }}`;
+}
+</script>
+{% endblock %}

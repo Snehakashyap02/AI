@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Log In - NeuroFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-5" style="min-height: 80vh; display: flex; align-items: center;">
+    <div class="row justify-content-center w-100">
+        <div class="col-md-5">
+            <div class="card shadow-lg login-card" style="border: 2px solid #0099ff; background: linear-gradient(135deg, #1a1f3a 0%, #141829 100%); border-radius: 15px;">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <div class="login-icon">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <h2 class="mb-3 login-title" style="color: #0099ff; font-weight: 700;">Welcome Back</h2>
+                        <p class="login-subtitle" style="color: #e0e0e0;">Log in to your NeuroFlow account</p>
+                    </div>
+                    
+                    <form method="POST" class="login-form">
+                        <div class="mb-4 form-group">
+                            <label for="user_input" class="form-label" style="color: #00d4ff; font-weight: 600;">Email or Username</label>
+                            <input type="text" class="form-control" id="user_input" name="user_input" 
+                                   placeholder="Enter your email or username" 
+                                   required autofocus
+                                   style="background-color: #1a1f3a; border: 2px solid #0099ff; color: #e0e0e0; border-radius: 8px; padding: 12px 15px; transition: all 0.3s;">
+                        </div>
+                        
+                        <div class="mb-4 form-group">
+                            <label for="password" class="form-label" style="color: #00d4ff; font-weight: 600;">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Enter your password"
+                                   required
+                                   style="background-color: #1a1f3a; border: 2px solid #0099ff; color: #e0e0e0; border-radius: 8px; padding: 12px 15px; transition: all 0.3s;">
+                        </div>
+                        
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember" style="border: 2px solid #0099ff;">
+                            <label class="form-check-label" for="remember" style="color: #e0e0e0;">Remember me for 7 days</label>
+                        </div>
+                        
+                        <button type="submit" class="btn w-100 mb-3 login-btn" style="background: linear-gradient(135deg, #0099ff 0%, #00d4ff 100%); border: none; color: #0a0e27; font-weight: 700; padding: 14px; border-radius: 8px; transition: all 0.3s;">
+                            <i class="fas fa-sign-in-alt"></i> Log In
+                        </button>
+                    </form>
+                    
+                    <hr style="border-color: #0099ff33; margin: 2rem 0;">
+                    <p class="text-center" style="color: #e0e0e0;">
+                        Don't have an account? 
+                        <a href="{{ url_for('auth.signup') }}" class="signup-link" style="color: #00ff88; text-decoration: none; font-weight: 700;">Sign Up Now</a>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="alert mt-4 login-alert" style="background: linear-gradient(135deg, #00ff8833 0%, #0099ff33 100%); border: 2px solid #00ff88; color: #e0e0e0; border-radius: 10px;">
+                <i class="fas fa-info-circle" style="color: #00d4ff;"></i> 
+                <strong>Demo Credentials:</strong> Use your email or username to log in. You'll receive a notification email!
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Card Animation */
+    .login-card {
+        animation: slideInUp 0.6s ease-out;
+    }
+    
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Icon Animation */
+    .login-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, #0099ff 0%, #00d4ff 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: #0a0e27;
+        animation: pulse 2s infinite, fadeIn 0.5s ease-out 0.3s both;
+    }
+    
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(0, 153, 255, 0.4); }
+        70% { box-shadow: 0 0 0 15px rgba(0, 153, 255, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(0, 153, 255, 0); }
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    
+    /* Title Animation */
+    .login-title {
+        animation: fadeIn 0.5s ease-out 0.4s both;
+    }
+    
+    .login-subtitle {
+        animation: fadeIn 0.5s ease-out 0.5s both;
+    }
+    
+    /* Form Fields Animation */
+    .form-group {
+        animation: slideInLeft 0.5s ease-out;
+    }
+    
+    .form-group:nth-child(1) { animation-delay: 0.2s; }
+    .form-group:nth-child(2) { animation-delay: 0.3s; }
+    
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    /* Button Animation */
+    .login-btn {
+        animation: slideInUp 0.5s ease-out 0.5s both;
+    }
+    
+    .login-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 153, 255, 0.5) !important;
+    }
+    
+    .login-btn:active {
+        transform: scale(0.98);
+    }
+    
+    /* Signup Link Animation */
+    .signup-link {
+        animation: fadeIn 0.5s ease-out 0.7s both;
+        transition: all 0.3s;
+    }
+    
+    .signup-link:hover {
+        color: #00d4ff !important;
+        text-decoration: underline !important;
+        transform: scale(1.05);
+    }
+    
+    /* Alert Animation */
+    .login-alert {
+        animation: slideInUp 0.5s ease-out 0.8s both, glow 3s infinite;
+    }
+    
+    @keyframes glow {
+        0%, 100% { box-shadow: 0 0 5px rgba(0, 255, 136, 0.2); }
+        50% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.4); }
+    }
+    
+    /* Form Control Focus */
+    .form-control:focus,
+    .form-select:focus {
+        background-color: #1a1f3a !important;
+        border-color: #00ff88 !important;
+        color: #e0e0e0 !important;
+        box-shadow: 0 0 0 0.2rem rgba(0, 255, 136, 0.25);
+        transform: scale(1.02);
+    }
+    
+    /* Input placeholder animation */
+    .form-control::placeholder {
+        transition: all 0.3s;
+        opacity: 0.7;
+    }
+    
+    .form-control:focus::placeholder {
+        opacity: 1;
+        color: #00d4ff;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - NeuroFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(139, 92, 246, 0.3);
+    }
+    
+    .dashboard-header h1 {
+        color: white;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        font-size: 2rem;
+    }
+    
+    .dashboard-header p {
+        color: rgba(255,255,255,0.95);
+        font-size: 1.1rem;
+    }
+    
+    .welcome-icon {
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .quick-action-btn {
+        padding: 1.5rem 1rem;
+        border-radius: 16px;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .quick-action-btn:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+    
+    .quick-action-btn.tasks { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; }
+    .quick-action-btn.focus { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+    .quick-action-btn.study { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+    .quick-action-btn.knowledge { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; }
+    .quick-action-btn.ai { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: white; }
+
+    
+    .quick-action-btn i {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .quick-action-btn span {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        padding: 1.75rem;
+        border-radius: 16px;
+        text-align: center;
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(139, 92, 246, 0.5);
+        box-shadow: 0 15px 35px rgba(139, 92, 246, 0.2);
+    }
+    
+    .stat-card .icon {
+        font-size: 2rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .stat-card .value {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-card h6 {
+        color: #cbd5e1;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-card small {
+        color: #94a3b8;
+        font-size: 0.8rem;
+    }
+    
+    .stat-card.focus { border-bottom: 4px solid #10b981; }
+    .stat-card.focus .icon { color: #10b981; }
+    .stat-card.focus .value { color: #10b981; }
+    
+    .stat-card.tasks { border-bottom: 4px solid #3b82f6; }
+    .stat-card.tasks .icon { color: #3b82f6; }
+    .stat-card.tasks .value { color: #3b82f6; }
+    
+    .stat-card.productivity { border-bottom: 4px solid #f59e0b; }
+    .stat-card.productivity .icon { color: #f59e0b; }
+    .stat-card.productivity .value { color: #f59e0b; }
+    
+    .stat-card.sessions { border-bottom: 4px solid #8b5cf6; }
+    .stat-card.sessions .icon { color: #8b5cf6; }
+    .stat-card.sessions .value { color: #8b5cf6; }
+    
+    .content-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .content-card {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .content-card:hover {
+        border-color: rgba(139, 92, 246, 0.4);
+    }
+    
+    .card-header-alt {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(236, 72, 153, 0.3) 100%);
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+    }
+    
+    .card-header-alt h5 {
+        margin: 0;
+        color: #f1f5f9;
+        font-weight: 600;
+    }
+    
+    .card-header-alt h5 i {
+        color: #8b5cf6;
+    }
+    
+    .card-body-custom {
+        padding: 1.5rem;
+    }
+    
+    .task-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .task-list li {
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .task-list li:hover {
+        background: rgba(139, 92, 246, 0.05);
+        padding-left: 0.5rem;
+    }
+    
+    .task-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .task-list a {
+        color: #e2e8f0;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+    
+    .task-list a:hover {
+        color: #8b5cf6;
+    }
+    
+    .task-badge {
+        font-size: 0.7rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+    
+    .task-badge.urgent { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+    .task-badge.high { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+    .task-badge.medium { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+    .task-badge.low { background: linear-gradient(135deg, #6b7280, #4b5563); color: white; }
+    
+    .empty-state {
+        color: #94a3b8;
+        text-align: center;
+        padding: 2rem;
+    }
+    
+    .empty-state a {
+        color: #8b5cf6;
+        font-weight: 500;
+    }
+    
+    .empty-state a:hover {
+        color: #ec4899;
+    }
+    
+    .progress-custom {
+        background: rgba(139, 92, 246, 0.2);
+        border-radius: 10px;
+        height: 8px;
+        overflow: hidden;
+    }
+    
+    .progress-bar-custom {
+        background: linear-gradient(90deg, #8b5cf6, #ec4899);
+        border-radius: 10px;
+        height: 100%;
+        transition: width 0.5s ease;
+    }
+    
+    .birthday-banner {
+        background: linear-gradient(135deg, #ff6b6b 0%, #feca57 50%, #ff9ff3 100%) !important;
+        color: #1e293b !important;
+        animation: slideInUp 0.6s ease-out;
+    }
+    
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .birthday-banner h2 {
+        color: #1e293b !important;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); min-height: 100vh;">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-brain welcome-icon fa-3x me-3"></i>
+            <div>
+                <h1>Welcome back, {{ current_user.name }}!</h1>
+                <p class="mb-0">Your AI-powered productivity hub.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Birthday Wish -->
+    {% if birthday_wish %}
+    <div class="birthday-banner" style="padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem; text-align: center;">
+        <h2 style="margin: 0; font-size: 1.8rem;"><i class="fas fa-birthday-cake me-2"></i>{{ birthday_wish.message }}</h2>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <a href="{{ url_for('tasks.list_tasks') }}" class="quick-action-btn tasks">
+            <i class="fas fa-tasks"></i>
+            <span>Tasks</span>
+        </a>
+        <a href="{{ url_for('focus.timer') }}" class="quick-action-btn focus">
+            <i class="fas fa-bullseye"></i>
+            <span>Focus</span>
+        </a>
+        <a href="{{ url_for('study.plans') }}" class="quick-action-btn study">
+            <i class="fas fa-book-open"></i>
+            <span>Study</span>
+        </a>
+        <a href="{{ url_for('knowledge.library') }}" class="quick-action-btn knowledge">
+            <i class="fas fa-lightbulb"></i>
+            <span>Knowledge</span>
+        </a>
+        <a href="{{ url_for('ai.assistant') }}" class="quick-action-btn ai">
+            <i class="fas fa-robot"></i>
+            <span>AI</span>
+        </a>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card focus">
+            <div class="icon"><i class="fas fa-clock"></i></div>
+            <h6>Focus Time</h6>
+            <div class="value">
+                {% set hours = today_focus_minutes // 60 %}
+                {% set minutes = today_focus_minutes % 60 %}
+                {{ '%02d:%02d'|format(hours, minutes) }}
+            </div>
+            <small>Today</small>
+        </div>
+
+        <div class="stat-card tasks">
+            <div class="icon"><i class="fas fa-check-double"></i></div>
+            <h6>Pending</h6>
+            <div class="value">{{ pending_tasks|length }}</div>
+            <small>{{ today_tasks|length }} due today</small>
+        </div>
+
+        <div class="stat-card productivity">
+            <div class="icon"><i class="fas fa-rocket"></i></div>
+            <h6>Productivity</h6>
+            <div class="value">{{ productivity_score|round(1) }}</div>
+            <small>/100 points</small>
+        </div>
+
+        <div class="stat-card sessions">
+            <div class="icon"><i class="fas fa-wave-square"></i></div>
+            <h6>Sessions</h6>
+            <div class="value">{{ today_sessions|length }}</div>
+            <small>Today</small>
+        </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+        <!-- Today's Tasks -->
+        <div class="content-card">
+            <div class="card-header-alt">
+                <h5><i class="fas fa-tasks me-2"></i>Today's Tasks</h5>
+            </div>
+            <div class="card-body-custom">
+                {% if today_tasks %}
+                    <ul class="task-list">
+                        {% for task in today_tasks %}
+                            <li>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="{{ url_for('tasks.edit_task', task_id=task.id) }}">{{ task.title }}</a>
+                                    <span class="task-badge {{ task.priority }}">
+                                        {{ task.priority }}
+                                    </span>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle fa-3x mb-3" style="color: #10b981;"></i>
+                        <p>No tasks due today. Enjoy!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Active Study Plans -->
+        <div class="content-card">
+            <div class="card-header-alt">
+                <h5><i class="fas fa-book me-2"></i>Active Study Plans</h5>
+            </div>
+            <div class="card-body-custom">
+                {% if active_plans %}
+                    {% for plan in active_plans %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <a href="{{ url_for('study.view_plan', plan_id=plan.id) }}">{{ plan.title }}</a>
+                                <span style="color: #8b5cf6; font-weight: 600;">{{ plan.progress_percentage|round }}%</span>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar-custom" style="width: {{ plan.progress_percentage }}%;"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-graduation-cap fa-3x mb-3" style="color: #f59e0b;"></i>
+                        <p>No active study plans.</p>
+                        <a href="{{ url_for('study.create_plan') }}">Start one now!</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

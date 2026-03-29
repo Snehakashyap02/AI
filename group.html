@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Group Study - NeuroFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-users me-2"></i>Group Study Zone</h2>
+            <p class="text-muted">Study together with friends! Search for users, follow them, and see who's online.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <span class="badge bg-success" id="onlineCount">
+                <span class="status-online me-1"></span>
+                {{ online_users|length }} Online
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Search Section -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>Find Friends</h5>
+                </div>
+                <div class="card-body">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="userSearch" placeholder="Search by name..." autocomplete="off">
+                    </div>
+                    <div id="searchResults" class="mt-3">
+                        <!-- Search results will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Online Users -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-circle text-success me-2"></i>Online Now</h5>
+                </div>
+                <div class="card-body online-users p-0">
+                    {% if online_users %}
+                        {% for user in online_users %}
+                        <div class="online-user-item">
+                            <div class="avatar">{{ user.name[0].upper() }}</div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">{{ user.name }}</div>
+                                <small class="text-muted">Active now</small>
+                            </div>
+                            {% if user.id not in followed_ids %}
+                            <form method="POST" action="{{ url_for('group_study.follow', user_id=user.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-user-plus"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="badge bg-secondary">Following</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-3 text-center text-muted">
+                            <i class="fas fa-user-clock fa-2x mb-2"></i>
+                            <p class="mb-0">No users online right now</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-8">
+            <!-- Following Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user-friends me-2"></i>Your Study Group</h5>
+                </div>
+                <div class="card-body">
+                    {% if followed_users %}
+                    <div class="row">
+                        {% for user in followed_users %}
+                        <div class="col-md-6 mb-3">
+                            <div class="group-member-card">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar me-3" style="width: 50px; height: 50px; font-size: 20px;">
+                                        {{ user.name[0].upper() }}
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">{{ user.name }}</div>
+                                        {% if user.is_online and user.last_seen and user.last_seen > five_minutes_ago %}
+                                        <span class="text-success">
+                                            <span class="status-online"></span> Online
+                                        </span>
+                                        {% else %}
+                                        <small class="text-muted">
+                                            Last seen: {{ user.last_seen.strftime('%H:%M') if user.last_seen else 'N/A' }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                    <form method="POST" action="{{ url_for('group_study.unfollow', user_id=user.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-user-minus"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                {% if user.bio %}
+                                <p class="text-muted mt-2 mb-0 small">{{ user.bio }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-user-plus fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">You haven't followed anyone yet.</p>
+                        <p class="text-muted small">Search for friends to study with!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Group Study Room -->
+            <div class="group-study-room">
+                <h4><i class="fas fa-door-open me-2"></i>Start a Study Session</h4>
+                <p class="text-muted">Invite your study partners to focus together!</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-video fa-2x text-primary mb-2"></i>
+                            <h6>Focus Together</h6>
+                            <p class="small text-muted">Start a focus timer and invite your group to join</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-comments fa-2x text-info mb-2"></i>
+                            <h6>Chat & Share</h6>
+                            <p class="small text-muted">Discuss topics and share resources</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-trophy fa-2x text-warning mb-2"></i>
+                            <h6>Compete Friendly</h6>
+                            <p class="small text-muted">See who can focus the longest</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('focus.timer') }}" class="btn btn-primary">
+                        <i class="fas fa-play me-2"></i>Start Focus Session
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Search functionality
+const searchInput = document.getElementById('userSearch');
+const searchResults = document.getElementById('searchResults');
+let searchTimeout;
+
+searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const query = this.value;
+    
+    if (query.length < 2) {
+        searchResults.innerHTML = '';
+        return;
+    }
+    
+    searchTimeout = setTimeout(function() {
+        fetch('/group-study/search?q=' + encodeURIComponent(query))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.length === 0) {
+                    searchResults.innerHTML = '<p class="text-muted text-center">No users found</p>';
+                    return;
+                }
+                
+                let html = '';
+                data.forEach(function(user) {
+                    html += '<div class="online-user-item">';
+                    html += '<div class="avatar">' + user.name[0].toUpperCase() + '</div>';
+                    html += '<div class="flex-grow-1">';
+                    html += '<div class="fw-bold">' + user.name + '</div>';
+                    if (user.is_online) {
+                        html += '<span class="text-success"><span class="status-online"></span> Online</span>';
+                    } else {
+                        html += '<small class="text-muted">Last seen: ' + user.last_seen + '</small>';
+                    }
+                    html += '</div>';
+                    if (user.is_following) {
+                        html += '<span class="badge bg-secondary">Following</span>';
+                    } else {
+                        html += '<form method="POST" action="/group-study/follow/' + user.id + '">';
+                        html += '<button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-user-plus"></i></button>';
+                        html += '</form>';
+                    }
+                    html += '</div>';
+                });
+                searchResults.innerHTML = html;
+            });
+    }, 300);
+});
+
+// Heartbeat to keep user online
+setInterval(function() {
+    fetch('/group-study/heartbeat', { method: 'POST' });
+}, 30000); // Every 30 seconds
+
+// Update online status
+function updateOnlineStatus() {
+    fetch('/group-study/online-status')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            document.getElementById('onlineCount').innerHTML = 
+                '<span class="status-online me-1"></span>' + data.online_count + ' Online';
+        });
+}
+
+setInterval(updateOnlineStatus, 10000); // Every 10 seconds
+
+// Set offline when leaving page
+window.addEventListener('beforeunload', function() {
+    fetch('/group-study/set-offline', { method: 'POST' });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Join Study Group - NeuroFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4><i class="fas fa-sign-in-alt me-2"></i>Join a Study Group</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Invite Code</label>
+                            <input type="text" name="invite_code" class="form-control" required 
+                                   placeholder="Enter 8-character invite code"
+                                   value="{{ request.args.get('code', '') }}"
+                                   style="text-transform: uppercase; letter-spacing: 2px; font-size: 1.2rem;">
+                            <small class="text-muted">Ask your friend for the group invite code!</small>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('study_groups.index') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-sign-in-alt"></i> Join Group
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
